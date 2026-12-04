@@ -85,8 +85,8 @@ This keeps the frontend static, the backend server-hosted, and the database exte
 
 ## 8. Automated Test Coverage Areas
 
-Maintenance checks run on pull requests, pushes to `main`, manual dispatch,
-and Mondays at 09:00 Vietnam time. They audit both pnpm lockfiles, restore
+Maintenance checks run on pull requests, manual dispatch, and on the 1st of
+every month at 09:00 Vietnam time. They audit both pnpm lockfiles, restore
 NuGet with transitive vulnerability warnings treated as errors, build the
 production frontend, and run the mocked core UI flows and backend unit tests.
 Run the UI suite locally with `pnpm test:dependencies`; it uses its own preview

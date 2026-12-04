@@ -3,11 +3,9 @@ name: Maintenance checks
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
   schedule:
-    # Every Monday at 09:00 in Vietnam.
-    - cron: '0 2 * * 1'
+    # On the 1st of every month at 09:00 in Vietnam.
+    - cron: '0 2 1 * *'
   workflow_dispatch:
 
 permissions:
