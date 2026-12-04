@@ -3,11 +3,23 @@
     {
       "route": "/build-info.json",
       "headers": { "Cache-Control": "no-store" }
+    },
+    {
+      "route": "/assets/*",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" }
+    },
+    {
+      "route": "/map-styles/*",
+      "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" }
+    },
+    {
+      "route": "/data/*",
+      "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" }
     }
   ],
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/uploads/*", "*.{css,js,svg,png,jpg,ico,woff,woff2}"]
+    "exclude": ["/assets/*", "/uploads/*", "/map-styles/*", "/data/*", "*.{css,js,svg,png,jpg,ico,woff,woff2,geojson}"]
   },
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",
@@ -16,6 +28,7 @@
   },
   "mimeTypes": {
     ".json": "application/json",
+    ".geojson": "application/json",
     ".woff2": "font/woff2"
   }
 }

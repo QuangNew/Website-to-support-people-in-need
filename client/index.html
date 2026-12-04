@@ -25,17 +25,43 @@
     <meta name="twitter:image" content="https://hotrocuutro.site/ReliefConnect.png" />
 
     <!-- Performance hints -->
+    <link rel="preconnect" href="https://tiles.versatiles.org" crossorigin />
+    <link rel="dns-prefetch" href="https://tiles.versatiles.org" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="dns-prefetch" href="https://router.project-osrm.org" />
-    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
 
     <script>
-      try {
-        const savedTheme = localStorage.getItem('rc-theme');
-        document.documentElement.dataset.theme =
-          savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light';
-      } catch {
-        document.documentElement.dataset.theme = 'light';
-      }
+      (function () {
+        var theme = 'light';
+        try {
+          var savedTheme = localStorage.getItem('rc-theme');
+          if (savedTheme === 'dark' || savedTheme === 'light') theme = savedTheme;
+        } catch {}
+        document.documentElement.dataset.theme = theme;
+
+        // Start fetching active basemap style and sprites while JS bundles download.
+        if (!/^\/(admin|wall|donate)(\/|$)/.test(location.pathname)) {
+          var suffix = window.devicePixelRatio > 1 ? '@2x' : '';
+          var assets = [
+            theme === 'dark' ? '/map-styles/shortbread-eclipse.json' : '/map-styles/shortbread-neutrino.json',
+            '/map-styles/sprites/basics/sprites' + suffix + '.json',
+            '/map-styles/sprites/basics/sprites' + suffix + '.png',
+          ];
+          for (var i = 0; i < assets.length; i++) {
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'fetch';
+            link.crossOrigin = 'anonymous';
+            link.href = assets[i];
+            document.head.appendChild(link);
+          }
+        }
+      })();
     </script>
 
     <title>ReliefConnect — Kết nối Cứu trợ</title>

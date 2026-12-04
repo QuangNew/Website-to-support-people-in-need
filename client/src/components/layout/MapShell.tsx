@@ -51,16 +51,18 @@ export default function MapShell() {
     showWelcome,
     fetchPings,
     fetchZones,
+    fetchSupplyItems,
   } = useMapStore();
   const { isAuthenticated } = useAuthStore();
   const fetchUnreadCount = useMessageStore((s) => s.fetchUnreadCount);
 
-  // Fetch all recent pings + zones on mount
+  // Fetch all recent pings + zones + supply points in parallel on mount.
   // Initial fetchPings() loads 500 most recent (no bounds) for full overview;
   // MapView then uses fetchPingsInBounds() on pan/zoom for spatial filtering.
   useEffect(() => {
     fetchPings();
     fetchZones();
+    fetchSupplyItems();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

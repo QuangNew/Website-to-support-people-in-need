@@ -13,6 +13,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { loadVietnamBasemapStyle } from './vietnamBasemapStyle';
 import {
+  VIETNAM_ISLAND_TERRITORIES,
   loadVietnamIslandTerritories,
   type VietnamIslandTerritory,
 } from './vietnamTerritoryOverlay';
@@ -182,7 +183,7 @@ export default function MapView() {
     center, zoom, activeFilters, pings, zones, showZones,
     selectedPingId, selectPing, setCenter, setZoom, route,
     flyToTarget, setFlyTo, sosDraftLocation, fetchPingsInBounds,
-    supplyItems, showSupplyPoints, fetchSupplyItems,
+    supplyItems, showSupplyPoints,
   } = useMapStore();
   const { isDark } = useTheme();
   const { t, locale } = useLanguage();
@@ -241,10 +242,10 @@ export default function MapView() {
 
     const initializeMap = async () => {
       try {
-        const [basemapStyle, territories] = await Promise.all([
-          loadVietnamBasemapStyle(isDark, abortController.signal, locale),
-          loadVietnamIslandTerritories(abortController.signal),
-        ]);
+        // Start fetching the territory GeoJSON boundaries in parallel, but do not
+        // block MapLibre initialization and vector tile loading on 300 KB of polygons.
+        const territoriesPromise = loadVietnamIslandTerritories(abortController.signal);
+        const basemapStyle = await loadVietnamBasemapStyle(isDark, abortController.signal, locale);
         if (disposed || !containerRef.current) return;
 
         const map = L.map(containerRef.current, {
@@ -264,6 +265,7 @@ export default function MapView() {
         const basemap = maplibreGL({
           style: basemapStyle,
           maxZoom: 18,
+          fadeDuration: 0,
         }).addTo(map);
 
         mapRef.current = map;
@@ -271,15 +273,9 @@ export default function MapView() {
         appliedBasemapThemeRef.current = isDark;
         appliedBasemapLocaleRef.current = locale;
 
-        // Draw the locally bundled Vietnamese administrative geometry above
-        // the basemap, then keep a permanent Vietnamese label at every zoom.
-        for (const territory of territories) {
-          const territoryLayer = L.geoJSON(territory.geoJson, {
-            interactive: false,
-            style: getTerritoryPathStyle(isDark),
-          }).addTo(map);
-          territoryLayersRef.current.push(territoryLayer);
-
+        // Keep permanent Vietnamese sovereignty markers visible immediately,
+        // then attach the locally bundled administrative polygons as soon as they finish loading.
+        for (const territory of VIETNAM_ISLAND_TERRITORIES) {
           const marker = L.marker([territory.center.lat, territory.center.lng], {
             icon: createTerritoryIcon(territory),
             interactive: true,
@@ -302,6 +298,23 @@ export default function MapView() {
             .addTo(map);
           islandMarkersRef.current.push(marker);
         }
+
+        void territoriesPromise
+          .then((territories) => {
+            if (disposed || mapRef.current !== map) return;
+            const pathStyle = getTerritoryPathStyle(appliedBasemapThemeRef.current ?? isDark);
+            for (const territory of territories) {
+              const territoryLayer = L.geoJSON(territory.geoJson, {
+                interactive: false,
+                style: pathStyle,
+              }).addTo(map);
+              territoryLayersRef.current.push(territoryLayer);
+            }
+          })
+          .catch((err: unknown) => {
+            if (disposed || (err instanceof DOMException && err.name === 'AbortError')) return;
+            console.warn('[Map] Failed to attach Vietnam island boundary GeoJSON:', err);
+          });
 
         // Sync store on user interaction with debounced pings fetch
         map.on('moveend', () => {
@@ -559,13 +572,6 @@ export default function MapView() {
       }
     }
   }, [zones, showZones, status, isDark]);
-
-  // ─── Fetch supply items on mount ───
-  useEffect(() => {
-    if (status === 'ready') {
-      fetchSupplyItems();
-    }
-  }, [status, fetchSupplyItems]);
 
   // ─── Supply point markers ───
   useEffect(() => {

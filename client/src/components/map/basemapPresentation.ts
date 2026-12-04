@@ -29,9 +29,17 @@ const COUNTRY_ALIASES: Record<string, string> = {
   Swaziland: 'SZ',
 };
 
+const countryLabelCache = new Map<Locale, ExpressionSpecification>();
+
 function countryLabel(locale: Locale): ExpressionSpecification {
+  const cached = countryLabelCache.get(locale);
+  if (cached) return cached;
+
   const englishName: ExpressionSpecification = ['coalesce', ['get', 'name_en'], ['get', 'name'], ''];
-  if (locale === 'en') return englishName;
+  if (locale === 'en') {
+    countryLabelCache.set(locale, englishName);
+    return englishName;
+  }
 
   const english = new Intl.DisplayNames(['en'], { type: 'region' });
   const localized = new Intl.DisplayNames([locale], { type: 'region' });
@@ -47,7 +55,9 @@ function countryLabel(locale: Locale): ExpressionSpecification {
   const expression: unknown[] = ['match', englishName];
   for (const [name, translation] of names) expression.push(name, translation);
   expression.push(englishName);
-  return expression as ExpressionSpecification;
+  const result = expression as ExpressionSpecification;
+  countryLabelCache.set(locale, result);
+  return result;
 }
 
 /** Add readable labels and natural colors without changing geometry or filters. */

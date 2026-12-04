@@ -12,21 +12,59 @@ function buildCommit(): string | null {
   }
 }
 
+function resolveOrigin(url: string | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 // const BACKEND = 'http://localhost:5164';
 const BACKEND = 'https://reliefconnect-api.azurewebsites.net';
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const configuredTileUrl = env.VITE_BASEMAP_TILE_URL?.trim() || '';
+  const tileOrigin = resolveOrigin(configuredTileUrl);
+  const apiOrigin = resolveOrigin(env.VITE_API_URL);
+
+  return {
   define: {
-    __BASEMAP_TILE_URL__: JSON.stringify(loadEnv(mode, process.cwd(), 'VITE_').VITE_BASEMAP_TILE_URL || ''),
+    __BASEMAP_TILE_URL__: JSON.stringify(configuredTileUrl),
   },
   plugins: [
     react(),
     {
+      name: 'preload-map-assets',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          let nextHtml = html;
+          if (tileOrigin && tileOrigin !== 'https://tiles.versatiles.org') {
+            nextHtml = nextHtml.replaceAll('https://tiles.versatiles.org', tileOrigin);
+          }
+
+          const tags: Array<{ tag: string; attrs: Record<string, string | boolean>; injectTo: 'head' }> = [];
+          if (apiOrigin) {
+            tags.push({
+              tag: 'link',
+              attrs: { rel: 'preconnect', href: apiOrigin, crossorigin: true },
+              injectTo: 'head',
+            });
+          }
+
+          return { html: nextHtml, tags };
+        },
+      },
+    },
+    {
       name: 'record-build-revision',
       generateBundle() {
         const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-        const configuredTileUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_BASEMAP_TILE_URL?.trim();
         this.emitFile({
           type: 'asset',
           fileName: 'build-info.json',
@@ -101,7 +139,7 @@ export default defineConfig(({ mode }) => ({
             if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom')) {
               return 'react-vendor';
             }
-            if (id.includes('leaflet')) {
+            if (id.includes('leaflet') || id.includes('maplibre-gl')) {
               return 'map-vendor';
             }
           }
@@ -109,4 +147,5 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-}))
+  };
+})
