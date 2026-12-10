@@ -18,6 +18,14 @@
 
 ---
 
+## Demo
+
+<p align="center">
+  <img src="Icon/demo-vid.gif" alt="ReliefConnect Demo" width="100%" />
+</p>
+
+---
+
 ## Introduction
 
 **ReliefConnect** is a web application that connects people in need with organizations and individuals who want to help. The platform operates on a **real-time interactive map**, allowing users to send SOS signals, post supply information, and coordinate relief efforts during natural disasters, epidemics, or difficult circumstances.
@@ -238,7 +246,7 @@ Website-to-support-people-in-need/
 │   ├── ReliefConnect.Core/          # Domain: Entities, DTOs, Interfaces
 │   └── ReliefConnect.Infrastructure/# Data: EF, Repos, Services
 │
-├── Icon/                            # Brand assets (SVG, ICO, PNG)
+├── Icon/                            # Brand assets & demo GIF (SVG, ICO, PNG, GIF)
 ├── docs/                            # Deployment & configuration guides
 └── .github/workflows/              # CI/CD pipelines
 ```
