@@ -21,7 +21,7 @@
 
 ## Demo
 
-https://github.com/user-attachments/assets/5e6c71ed-b07e-4682-b627-763bf12661f7
+https://github.com/user-attachments/assets/b908fe7e-1815-4ccd-b31c-eb390f6e2ae7
 
 ---
 
