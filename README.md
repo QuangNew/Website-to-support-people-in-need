@@ -4,6 +4,7 @@
 
 <h1 align="center">ReliefConnect</h1>
 
+
 <p align="center">
   <strong>A relief connection platform — supporting people in need</strong>
 </p>
@@ -21,7 +22,7 @@
 ## Demo
 
 <p align="center">
-  <img src="Icon/demo-vid.gif" alt="ReliefConnect Demo" width="100%" />
+  https://github.com/user-attachments/assets/5e6c71ed-b07e-4682-b627-763bf12661f7
 </p>
 
 ---
