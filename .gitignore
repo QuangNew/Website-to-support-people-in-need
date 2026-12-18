@@ -530,7 +530,6 @@ playwright.config.ts
 # UserGuide.md
 # UserTodo.md
 # todo.md
-.gitnexus
 .claude
 .cocoindex_code
 client/env
