@@ -1,7 +1,7 @@
 {
   "packageManager": "pnpm@11.17.0",
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.20.7"
   },
   "scripts": {

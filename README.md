@@ -296,14 +296,14 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-| Workflow | Trigger | Target |
-|----------|---------|--------|
-| `deploy-frontend.yml` | Tag `v*` | Azure Static Web Apps |
-| `deploy-backend.yml` | Tag `v*` | Azure App Service |
+| Workflow / Platform | Trigger | Target |
+|---------------------|---------|--------|
+| `deploy-frontend.yml` | Tag `v*` / manual | Azure Static Web Apps (Frontend + `mail-api`) |
+| Render Docker (`Dockerfile`) | Manual Deploy | Render Free (Backend API) |
 
 Frontend workflow automatically creates a **GitHub Release** with release notes.
 
-See `docs/Configure_deploy.md` for detailed configuration.
+See `docs/RENDER_FREE.md` and `docs/Configure_deploy.md` for detailed configuration.
 
 ---
 
