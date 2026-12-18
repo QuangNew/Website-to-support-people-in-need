@@ -1,4 +1,5 @@
 {
+  "platform": { "apiRuntime": "node:22" },
   "routes": [
     {
       "route": "/build-info.json",
@@ -19,7 +20,7 @@
   ],
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/uploads/*", "/map-styles/*", "/data/*", "*.{css,js,svg,png,jpg,ico,woff,woff2,geojson}"]
+    "exclude": ["/api/*", "/assets/*", "/uploads/*", "/map-styles/*", "/data/*", "*.{css,js,svg,png,jpg,ico,woff,woff2,geojson}"]
   },
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",

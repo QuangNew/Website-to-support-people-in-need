@@ -1,0 +1,1 @@
+{"name":"reliefconnect-mail","private":true,"version":"1.0.0","main":"index.js","engines":{"node":"22.x"},"dependencies":{"@azure/functions":"4.17.1","nodemailer":"10.6.7"}}

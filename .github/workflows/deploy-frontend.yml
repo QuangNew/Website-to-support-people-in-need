@@ -63,6 +63,10 @@ jobs:
           NODE
           echo "✅ Build output verified"
 
+      - name: Install managed email function
+        working-directory: mail-api
+        run: npm ci --omit=dev --ignore-scripts
+
       - name: Deploy to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
         with:
@@ -70,6 +74,8 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: 'upload'
           app_location: 'client/dist'
+          api_location: 'mail-api'
+          skip_api_build: true
           skip_app_build: true
           output_location: ''
 
