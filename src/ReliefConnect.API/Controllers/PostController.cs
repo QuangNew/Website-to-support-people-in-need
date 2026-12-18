@@ -110,6 +110,9 @@ public class PostController : ControllerBase
         if (!await HasValidImageSignatureAsync(file, file.ContentType))
             return BadRequest(new { message = "Invalid image file" });
 
+        if (Environment.GetEnvironmentVariable("RENDER") == "true")
+            return StatusCode(503, new { message = "Không thể lưu ảnh lên Supabase. Vui lòng thử lại." });
+
         _logger.LogWarning("Local file upload used — files stored in wwwroot/uploads are ephemeral on Azure. Configure Supabase Storage for production.");
 
         var uploadsDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");

@@ -1,0 +1,10 @@
+**
+!src/ReliefConnect.API/**/*.cs
+!src/ReliefConnect.API/*.csproj
+!src/ReliefConnect.API/appsettings.Production.json
+!src/ReliefConnect.Infrastructure/**/*.cs
+!src/ReliefConnect.Infrastructure/*.csproj
+!src/ReliefConnect.Core/**/*.cs
+!src/ReliefConnect.Core/*.csproj
+**/bin
+**/obj

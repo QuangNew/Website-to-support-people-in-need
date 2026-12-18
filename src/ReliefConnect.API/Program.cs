@@ -276,7 +276,16 @@ builder.Services.AddSwaggerGen();
 // ═══════════════════════════════════════════
 builder.Services.AddScoped<IPingRepository, PingRepository>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
-builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+if (builder.Configuration["MailRelay:Url"] is { Length: > 0 })
+{
+    builder.Services.AddHttpClient<IEmailService, RelayEmailService>(client =>
+        client.Timeout = TimeSpan.FromSeconds(35))
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+}
+else
+{
+    builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+}
 builder.Services.AddScoped<IRateLimitStore, PostgresRateLimitStore>();
 builder.Services.AddScoped<INotificationRealtimeDispatcher, NotificationRealtimeDispatcher>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
@@ -299,7 +308,7 @@ builder.Services.AddHttpClient<IPayOSService, PayOSService>();
 //  HANGFIRE
 // ═══════════════════════════════════════════
 var hangfireConnectionString = BuildHangfireConnectionString(builder.Configuration, connectionString);
-var hangfireEnabled = ShouldEnableHangfire(hangfireConnectionString);
+var hangfireEnabled = builder.Configuration.GetValue("Workers:Enabled", true) && ShouldEnableHangfire(hangfireConnectionString);
 
 var hangfireStorageOptions = new PostgreSqlStorageOptions
 {
@@ -323,10 +332,13 @@ else
 // ═══════════════════════════════════════════
 //  BACKGROUND SERVICES
 // ═══════════════════════════════════════════
-builder.Services.AddHostedService<ReliefConnect.API.BackgroundServices.PingFlagMonitorService>();
-builder.Services.AddHostedService<ReliefConnect.API.BackgroundServices.SoftDeleteCleanupService>();
-builder.Services.AddHostedService<ReliefConnect.API.BackgroundServices.TokenCleanupService>();
-builder.Services.AddHostedService<ReliefConnect.API.BackgroundServices.MessageCleanupService>();
+if (builder.Configuration.GetValue("Workers:Enabled", true))
+{
+    builder.Services.AddHostedService<ReliefConnect.API.BackgroundServices.PingFlagMonitorService>();
+    builder.Services.AddHostedService<ReliefConnect.API.BackgroundServices.SoftDeleteCleanupService>();
+    builder.Services.AddHostedService<ReliefConnect.API.BackgroundServices.TokenCleanupService>();
+    builder.Services.AddHostedService<ReliefConnect.API.BackgroundServices.MessageCleanupService>();
+}
 
 var app = builder.Build();
 

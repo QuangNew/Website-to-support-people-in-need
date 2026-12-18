@@ -4,7 +4,9 @@ import { uploadToStorage } from './supabase';
 import type { StatsActivityType, StatsGranularity } from '../types/admin';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
-const PUBLIC_AUTH_TIMEOUT_MS = 30000;
+// Allow the first request to wake a sleeping Free instance without replaying writes.
+const RENDER_FREE = /^https:\/\/[^/]+\.onrender\.com\//i.test(API_BASE_URL);
+const PUBLIC_AUTH_TIMEOUT_MS = RENDER_FREE ? 120000 : 30000;
 const PUBLIC_AUTH_RETRY_DELAY_MS = 800;
 
 /** Base server URL (without /api) for resolving uploaded file paths like /uploads/... */
@@ -23,7 +25,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: RENDER_FREE ? 90000 : 10000,
 });
 
 export interface HideCommentRequest {
