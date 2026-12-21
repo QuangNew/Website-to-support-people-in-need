@@ -2,7 +2,7 @@
   "packageManager": "pnpm@11.17.0",
   "devDependencies": {
     "@playwright/test": "^1.66.0",
-    "@types/node": "^22.20.7"
+    "@types/node": "^22.20.8"
   },
   "scripts": {
     "test:dependencies": "playwright test --config playwright.dependency.config.ts"
