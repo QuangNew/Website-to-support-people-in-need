@@ -20,7 +20,7 @@
     "axios": "^1.22.0",
     "framer-motion": "^14.14.0",
     "leaflet": "^1.9.4",
-    "leaflet.markercluster": "^1.5.3",
+    "leaflet.markercluster": "^2.0.0",
     "lucide-react": "^1.94.0",
     "maplibre-gl": "6.22.0",
     "qrcode.react": "^4.2.0",
